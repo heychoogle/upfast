@@ -15,11 +15,12 @@ import java.util.Objects;
 
 public class HspClient {
     private final HspConfig config;
-    public HspClient(HspConfig config) {
-        this.config = Objects.requireNonNull(config);
-    }
+    private final HttpClient http;
 
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
+    public HspClient(HspConfig config, HttpClient http) {
+        this.config = Objects.requireNonNull(config);
+        this.http = Objects.requireNonNull(http);
+    }
 
     // TODO: extract basically duplicated methods
     public UpfastResponse<HspServiceMetricsResponse> getServiceMetrics(HspServiceMetricsQuery hspServiceMetricsQuery) throws Exception {
@@ -32,7 +33,7 @@ public class HspClient {
                 .method("POST", HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
         // TODO: Abstract HTTP reqs to its own handler & add error handling (currently can NPE on bad response)
         int status = res.statusCode();
         String resBody = res.body();
@@ -50,7 +51,7 @@ public class HspClient {
                 .method("POST", HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
         int status = res.statusCode();
         String resBody = res.body();
         HspServiceDetailsResponse serviceDetailsResponse= HspJsonMapper.get().readValue(resBody, HspServiceDetailsResponse.class);
