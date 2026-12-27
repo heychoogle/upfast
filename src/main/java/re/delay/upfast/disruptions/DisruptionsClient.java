@@ -83,6 +83,20 @@ public class DisruptionsClient implements AutoCloseable {
 		return transport.getJson("bulletins/getLatest", new TypeReference<>() {});
 	}
 
+	// if what you want is a raw IPTIS bulletin feed,you should use getLatestBulletins()
+	// RDMs /bulletins/search endpoint is a subset of the full feed with exclusion for isAlert=true or category=Fares
+	// RDG describe it as:
+	// POST /bulletins/search - takes bulletin search criteria and returns all matching bulletins and their details. This excludes automatically generated bulletins
+	// GET /bulletins/getLatest - returns a time limited URL [...] JSON file containing all bulletins [...] include automatically generated bulletins which identify services whose operating timetable may change
+	public List<IptisBulletin> searchBulletins() {
+		return searchBulletins(BulletinSearchQuery.empty());
+	}
+
+	public List<IptisBulletin> searchBulletins(BulletinSearchQuery bulletinSearchQuery) {
+		Objects.requireNonNull(bulletinSearchQuery, "bulletinSearchQuery");
+		return transport.postJson("bulletins/search", bulletinSearchQuery, new TypeReference<>() {});
+	}
+
 	private void validateLatestBulletinUri(LatestBulletinUri latestBulletinUri) {
 		if(latestBulletinUri == null || latestBulletinUri.uri() == null) {
 			throw new UpfastException(-1, null, "Latest bulletin response did not contain a valid bulletinURL");
