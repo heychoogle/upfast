@@ -2,6 +2,7 @@ package re.delay.upfast.disruptions;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import re.delay.upfast.disruptions.model.*;
+import re.delay.upfast.exception.UpfastException;
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 
@@ -72,6 +73,22 @@ public class DisruptionsClient implements AutoCloseable {
 		return transport.getJson("tocs/serviceIndicators", buildTocCodeMap(tocCodes), new TypeReference<>() {});
 	}
 
+	public List<IptisBulletin> getLatestBulletins() {
+		LatestBulletinUri latestBulletinUri = getLatestBulletinsUri();
+		validateLatestBulletinUri(latestBulletinUri);
+		return transport.getExternalJson(latestBulletinUri.uri(), new TypeReference<>() {});
+	}
+
+	public LatestBulletinUri getLatestBulletinsUri() {
+		return transport.getJson("bulletins/getLatest", new TypeReference<>() {});
+	}
+
+	private void validateLatestBulletinUri(LatestBulletinUri latestBulletinUri) {
+		if(latestBulletinUri == null || latestBulletinUri.uri() == null) {
+			throw new UpfastException(-1, null, "Latest bulletin response did not contain a valid bulletinURL");
+		}
+	}
+
 	private Map<String, String> buildCrsMap(List<String> crsCodes) {
 		validateCrsList(crsCodes);
 		return Map.of("crsCode", String.join(",", crsCodes));
@@ -83,7 +100,7 @@ public class DisruptionsClient implements AutoCloseable {
 			throw new IllegalArgumentException("crsCodes must have between 1 and 10 CRS codes");
 		}
 		for(String crsCode : crsCodes) {
-			if (crsCode == null || crsCode.length() != 3) {
+			if (crsCode == null || crsCode.isBlank() || crsCode.length() != 3) {
 				throw new IllegalArgumentException("CRS code must be exactly 3 letters");
 			}
 		}
