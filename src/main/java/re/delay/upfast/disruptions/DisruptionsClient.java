@@ -2,6 +2,8 @@ package re.delay.upfast.disruptions;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import re.delay.upfast.disruptions.model.StationDisruptions;
+import re.delay.upfast.disruptions.model.StationIncidents;
+import re.delay.upfast.disruptions.model.StationMessages;
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 
@@ -38,11 +40,32 @@ public class DisruptionsClient implements AutoCloseable {
 	}
 
 	public List<StationDisruptions> getStationDisruptions(List<String> crsCodes) {
+		return transport.getJson("/stations/disruptions", buildCrsMap(crsCodes) , new TypeReference<>() {});
+	}
+
+	public List<StationIncidents> getStationIncidents(List<String> crsCodes) {
+		return transport.getJson("/stations/disruptions/incidents", buildCrsMap(crsCodes), new TypeReference<>() {});
+	}
+
+	public List<StationMessages> getStationMessages(List<String> crsCodes) {
+		return transport.getJson("/stations/disruptions/stationMessages", buildCrsMap(crsCodes), new TypeReference<>() {});
+	}
+
+	private Map<String, String> buildCrsMap(List<String> crsCodes) {
+		validateCrsList(crsCodes);
+		return Map.of("crsCode", String.join(",", crsCodes));
+	}
+
+	private void validateCrsList(List<String> crsCodes) {
 		Objects.requireNonNull(crsCodes, "crsCodes");
 		if(crsCodes.isEmpty() || crsCodes.size() > 10) {
-		    throw new IllegalArgumentException("crsCodes must have between 1 and 10 CRS codes");
+			throw new IllegalArgumentException("crsCodes must have between 1 and 10 CRS codes");
 		}
-		return transport.getJson("/stations/disruptions", Map.of("crsCode", (String.join(",", crsCodes))), new TypeReference<>() {});
+		for(String crsCode : crsCodes) {
+			if (crsCode == null || crsCode.length() != 3) {
+				throw new IllegalArgumentException("CRS code must be exactly 3 letters");
+			}
+		}
 	}
 
 }
