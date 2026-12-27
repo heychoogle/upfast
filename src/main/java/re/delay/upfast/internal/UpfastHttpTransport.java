@@ -35,21 +35,14 @@ public class UpfastHttpTransport implements AutoCloseable {
 		String json = serialiser.toJson(requestBody);
 
 		HttpRequest req = HttpRequest.newBuilder(resolveUri(path))
-				.header("x-apikey", apiKey) // TODO: Add differing auth possibilities
+				.header("x-apikey", apiKey)
 				.header("Content-Type", "application/json")
 				.header("Accept", "application/json")
 				.method("POST", HttpRequest.BodyPublishers.ofString(json))
 				.timeout(timeout)
 				.build();
 
-		HttpResponse<String> res = send(req);
-		int status = res.statusCode();
-		String resBody = res.body();
-
-		if(status < 200 || status >= 300) {
-			throw new UpfastException(status, resBody, "HTTP " + status);
-		}
-		return serialiser.fromJson(resBody, responseType, status);
+		return executeHttpRequest(req, responseType);
 	}
 
 	private HttpResponse<String> send(HttpRequest req) {
@@ -61,6 +54,17 @@ public class UpfastHttpTransport implements AutoCloseable {
 		} catch (IOException e) {
 			throw new UpfastException(-1, null, "HTTP request failed", e);
 		}
+	}
+
+	private <T> T executeHttpRequest(HttpRequest req, Class<T> responseType) {
+		HttpResponse<String> res = send(req);
+		int status = res.statusCode();
+		String resBody = res.body();
+
+		if(status < 200 || status >= 300) {
+			throw new UpfastException(status, resBody, "HTTP " + status);
+		}
+		return serialiser.fromJson(resBody, responseType, status);
 	}
 
 	private URI resolveUri(String path) {
