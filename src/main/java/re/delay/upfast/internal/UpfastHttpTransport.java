@@ -51,6 +51,19 @@ public class UpfastHttpTransport implements AutoCloseable {
 		return executeHttpRequest(req, responseType);
 	}
 
+	public <T> T getExternalJson(URI uri, TypeReference<T> responseType) {
+		Objects.requireNonNull(uri);
+		Objects.requireNonNull(responseType);
+
+		HttpRequest req = HttpRequest.newBuilder(uri)
+				.header("Accept", "application/json")
+				.GET()
+				.timeout(timeout)
+				.build();
+
+		return executeHttpRequest(req, responseType);
+	}
+
 	public <T> T postJson(String path, Object requestBody, TypeReference<T> responseType) {
 		Objects.requireNonNull(path);
 		Objects.requireNonNull(requestBody);
