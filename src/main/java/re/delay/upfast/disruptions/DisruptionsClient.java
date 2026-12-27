@@ -1,10 +1,7 @@
 package re.delay.upfast.disruptions;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import re.delay.upfast.disruptions.model.IncidentDetails;
-import re.delay.upfast.disruptions.model.StationDisruptions;
-import re.delay.upfast.disruptions.model.StationIncidents;
-import re.delay.upfast.disruptions.model.StationMessages;
+import re.delay.upfast.disruptions.model.*;
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 
@@ -43,19 +40,24 @@ public class DisruptionsClient implements AutoCloseable {
 	}
 
 	public List<StationDisruptions> getStationDisruptions(List<String> crsCodes) {
-		return transport.getJson("/stations/disruptions", buildCrsMap(crsCodes) , new TypeReference<>() {});
+		return transport.getJson("stations/disruptions", buildCrsMap(crsCodes) , new TypeReference<>() {});
 	}
 
 	public List<StationIncidents> getStationIncidents(List<String> crsCodes) {
-		return transport.getJson("/stations/disruptions/incidents", buildCrsMap(crsCodes), new TypeReference<>() {});
+		return transport.getJson("stations/disruptions/incidents", buildCrsMap(crsCodes), new TypeReference<>() {});
 	}
 
 	public List<StationMessages> getStationMessages(List<String> crsCodes) {
-		return transport.getJson("/stations/disruptions/stationMessages", buildCrsMap(crsCodes), new TypeReference<>() {});
+		return transport.getJson("stations/disruptions/stationMessages", buildCrsMap(crsCodes), new TypeReference<>() {});
 	}
 
 	public IncidentDetails getIncidentDetails(String incidentId) {
-		return transport.getJson("/disruptions/incidents/" + validateIncidentId(incidentId), new TypeReference<>() {});
+		return transport.getJson("disruptions/incidents/" + validateIncidentId(incidentId), new TypeReference<>() {});
+	}
+
+	public List<IncidentDetails> searchIncidents(IncidentSearchQuery incidentSearchQuery) {
+		Objects.requireNonNull(incidentSearchQuery, "incidentSearchQuery");
+		return transport.postJson("disruptions/incidents/search", incidentSearchQuery, new TypeReference<>() {});
 	}
 
 	private Map<String, String> buildCrsMap(List<String> crsCodes) {
