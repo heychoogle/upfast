@@ -60,6 +60,14 @@ public class DisruptionsClient implements AutoCloseable {
 		return transport.postJson("disruptions/incidents/search", incidentSearchQuery, new TypeReference<>() {});
 	}
 
+	public List<TocServiceIndicator> getTocServiceIndicators() {
+		return transport.getJson("tocs/serviceIndicators", buildTocCodeMap(List.of()), new TypeReference<>() {});
+	}
+
+	public List<TocServiceIndicator> getTocServiceIndicators(List<String> tocCodes) {
+		return transport.getJson("tocs/serviceIndicators", buildTocCodeMap(tocCodes), new TypeReference<>() {});
+	}
+
 	private Map<String, String> buildCrsMap(List<String> crsCodes) {
 		validateCrsList(crsCodes);
 		return Map.of("crsCode", String.join(",", crsCodes));
@@ -73,6 +81,25 @@ public class DisruptionsClient implements AutoCloseable {
 		for(String crsCode : crsCodes) {
 			if (crsCode == null || crsCode.length() != 3) {
 				throw new IllegalArgumentException("CRS code must be exactly 3 letters");
+			}
+		}
+	}
+
+	private Map<String, String> buildTocCodeMap(List<String> tocCodes) {
+		if(tocCodes == null || tocCodes.isEmpty()) {
+			return Map.of();
+		}
+		validateTocCodeList(tocCodes);
+		return Map.of("tocCode", String.join(",", tocCodes));
+	}
+
+	private void validateTocCodeList(List<String> tocCodes) {
+		if(tocCodes.size() > 10) {
+			throw new IllegalArgumentException("tocCodes (if present) must have between 1 and 10 TOC codes");
+		}
+		for(String tocCode : tocCodes) {
+			if (tocCode == null || tocCode.length() != 2) {
+				throw new IllegalArgumentException("TOC codes must be exactly 2 letters");
 			}
 		}
 	}
