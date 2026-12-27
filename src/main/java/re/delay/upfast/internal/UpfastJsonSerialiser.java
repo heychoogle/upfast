@@ -1,6 +1,7 @@
 package re.delay.upfast.internal;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import re.delay.upfast.exception.UpfastException;
 
@@ -29,11 +30,11 @@ public class UpfastJsonSerialiser {
 		return json;
 	}
 
-	public <T> T fromJson(String body, Class<T> type, int statusCode) {
+	public <T> T fromJson(String body, TypeReference<T> type, int statusCode) {
 		try {
 			return mapper.readValue(body, type);
 		} catch (JsonProcessingException e) {
-			throw new UpfastException(statusCode, body, "Failed to deserialise " + type.getSimpleName(), e);
+			throw new UpfastException(statusCode, body, "Failed to deserialise " + type.getType().getTypeName(), e);
 		}
 	}
 

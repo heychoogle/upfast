@@ -1,5 +1,6 @@
 package re.delay.upfast.internal;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import re.delay.upfast.exception.UpfastException;
 
 import java.io.IOException;
@@ -31,21 +32,11 @@ public class UpfastHttpTransport implements AutoCloseable {
 		this.closeClient = closeClient;
 	}
 
-	public <T> T getJson(String path, Class<T> responseType) {
-		Objects.requireNonNull(path);
-		Objects.requireNonNull(responseType);
-
-		HttpRequest req = HttpRequest.newBuilder(resolveUri(path))
-				.header("x-apikey", apiKey)
-				.header("Accept", "application/json")
-				.GET()
-				.timeout(timeout)
-				.build();
-
-		return executeHttpRequest(req, responseType);
+	public <T> T getJson(String path, TypeReference<T> responseType) {
+		return getJson(path, Map.of(), responseType);
 	}
 
-	public <T> T getJson(String path, Map<String, String> params, Class<T> responseType) {
+	public <T> T getJson(String path, Map<String, String> params, TypeReference<T> responseType) {
 		Objects.requireNonNull(path);
 		Objects.requireNonNull(params);
 		Objects.requireNonNull(responseType);
@@ -60,7 +51,7 @@ public class UpfastHttpTransport implements AutoCloseable {
 		return executeHttpRequest(req, responseType);
 	}
 
-	public <T> T postJson(String path, Object requestBody, Class<T> responseType) {
+	public <T> T postJson(String path, Object requestBody, TypeReference<T> responseType) {
 		Objects.requireNonNull(path);
 		Objects.requireNonNull(requestBody);
 		Objects.requireNonNull(responseType);
@@ -89,7 +80,7 @@ public class UpfastHttpTransport implements AutoCloseable {
 		}
 	}
 
-	private <T> T executeHttpRequest(HttpRequest req, Class<T> responseType) {
+	private <T> T executeHttpRequest(HttpRequest req, TypeReference<T> responseType) {
 		HttpResponse<String> res = send(req);
 		int status = res.statusCode();
 		String resBody = res.body();
