@@ -1,13 +1,16 @@
 package re.delay.upfast.disruptions;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import re.delay.upfast.disruptions.model.IncidentDetails;
 import re.delay.upfast.disruptions.model.StationDisruptions;
 import re.delay.upfast.disruptions.model.StationIncidents;
 import re.delay.upfast.disruptions.model.StationMessages;
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,6 +54,10 @@ public class DisruptionsClient implements AutoCloseable {
 		return transport.getJson("/stations/disruptions/stationMessages", buildCrsMap(crsCodes), new TypeReference<>() {});
 	}
 
+	public IncidentDetails getIncidentDetails(String incidentId) {
+		return transport.getJson("/disruptions/incidents/" + validateIncidentId(incidentId), new TypeReference<>() {});
+	}
+
 	private Map<String, String> buildCrsMap(List<String> crsCodes) {
 		validateCrsList(crsCodes);
 		return Map.of("crsCode", String.join(",", crsCodes));
@@ -66,6 +73,14 @@ public class DisruptionsClient implements AutoCloseable {
 				throw new IllegalArgumentException("CRS code must be exactly 3 letters");
 			}
 		}
+	}
+
+	private String validateIncidentId(String incidentId) {
+		Objects.requireNonNull(incidentId, "incidentId");
+		if(incidentId.isBlank()) {
+			throw new IllegalArgumentException("Incident ID must be a non-empty string");
+		}
+		return URLEncoder.encode(incidentId, StandardCharsets.UTF_8);
 	}
 
 }

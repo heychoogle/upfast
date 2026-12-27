@@ -3,7 +3,6 @@ package re.delay.upfast.disruptions.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -27,14 +26,4 @@ public record Incident(
 
 ) implements Disruption {
 
-	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record AffectedRoute(
-			@JsonProperty("routeDetails") String routeDetails
-	) {}
-
-	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record DisruptionLink(
-			@JsonProperty("label") String label,
-			@JsonProperty("uri") URI uri
-	) {}
 }
