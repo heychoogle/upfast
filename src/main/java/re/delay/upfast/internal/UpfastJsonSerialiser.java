@@ -11,7 +11,7 @@ public class UpfastJsonSerialiser {
 	private final ObjectMapper mapper;
 
 	public UpfastJsonSerialiser() {
-		this(UpfastJsonMapper.create());
+		this(UpfastJsonMapper.get());
 	}
 
 	public UpfastJsonSerialiser(ObjectMapper mapper) {
