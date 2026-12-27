@@ -60,8 +60,12 @@ public class DisruptionsClient implements AutoCloseable {
 		return transport.postJson("disruptions/incidents/search", incidentSearchQuery, new TypeReference<>() {});
 	}
 
+	public TocServiceIndicator getTocServiceIndicator(String tocCode) {
+		return transport.getJson("tocs/" + validateTocCode(tocCode) + "/serviceIndicators", new TypeReference<>() {});
+	}
+
 	public List<TocServiceIndicator> getTocServiceIndicators() {
-		return transport.getJson("tocs/serviceIndicators", buildTocCodeMap(List.of()), new TypeReference<>() {});
+		return getTocServiceIndicators(List.of());
 	}
 
 	public List<TocServiceIndicator> getTocServiceIndicators(List<String> tocCodes) {
@@ -98,7 +102,7 @@ public class DisruptionsClient implements AutoCloseable {
 			throw new IllegalArgumentException("tocCodes (if present) must have between 1 and 10 TOC codes");
 		}
 		for(String tocCode : tocCodes) {
-			if (tocCode == null || tocCode.length() != 2) {
+			if (tocCode == null || tocCode.isBlank() || tocCode.length() != 2) {
 				throw new IllegalArgumentException("TOC codes must be exactly 2 letters");
 			}
 		}
@@ -110,6 +114,17 @@ public class DisruptionsClient implements AutoCloseable {
 			throw new IllegalArgumentException("Incident ID must be a non-empty string");
 		}
 		return URLEncoder.encode(incidentId, StandardCharsets.UTF_8);
+	}
+
+	private String validateTocCode(String tocCode) {
+		Objects.requireNonNull(tocCode, "tocCode");
+		if(tocCode.isBlank()) {
+			throw new IllegalArgumentException("TOC Code must be a non-empty string");
+		}
+		if(tocCode.length() != 2) {
+			throw new IllegalArgumentException("TOC code must be exactly 2 letters");
+		}
+		return URLEncoder.encode(tocCode, StandardCharsets.UTF_8);
 	}
 
 }
