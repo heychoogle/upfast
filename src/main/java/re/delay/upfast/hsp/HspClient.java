@@ -40,12 +40,12 @@ public class HspClient implements AutoCloseable {
 
     public HspServiceMetricsResponse getServiceMetrics(HspServiceMetricsQuery hspServiceMetricsQuery) {
         Objects.requireNonNull(hspServiceMetricsQuery, "hspServiceMetricsQuery");
-        return transport.postJson("serviceMetrics", hspServiceMetricsQuery, new TypeReference<HspServiceMetricsResponse>() {});
+        return transport.postJson("serviceMetrics", hspServiceMetricsQuery, new TypeReference<>() {});
     }
 
     public HspServiceDetailsResponse getServiceDetails(HspServiceDetailsQuery hspServiceDetailsQuery) {
         Objects.requireNonNull(hspServiceDetailsQuery, "hspServiceDetailsQuery");
-        return transport.postJson("serviceDetails", hspServiceDetailsQuery, new TypeReference<HspServiceDetailsResponse>() {});
+        return transport.postJson("serviceDetails", hspServiceDetailsQuery, new TypeReference<>() {});
     }
 
 }

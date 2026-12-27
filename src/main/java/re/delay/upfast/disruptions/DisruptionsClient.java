@@ -42,7 +42,7 @@ public class DisruptionsClient implements AutoCloseable {
 		if(crsCodes.isEmpty() || crsCodes.size() > 10) {
 		    throw new IllegalArgumentException("crsCodes must have between 1 and 10 CRS codes");
 		}
-		return transport.getJson("/stations/disruptions", Map.of("crsCode", (String.join(",", crsCodes))), new TypeReference<List<StationDisruptions>>() {});
+		return transport.getJson("/stations/disruptions", Map.of("crsCode", (String.join(",", crsCodes))), new TypeReference<>() {});
 	}
 
 }
