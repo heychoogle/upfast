@@ -1,5 +1,6 @@
 package re.delay.upfast.hsp;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import re.delay.upfast.hsp.model.HspServiceDetailsQuery;
 import re.delay.upfast.hsp.model.HspServiceDetailsResponse;
 import re.delay.upfast.hsp.model.HspServiceMetricsQuery;
@@ -39,12 +40,12 @@ public class HspClient implements AutoCloseable {
 
     public HspServiceMetricsResponse getServiceMetrics(HspServiceMetricsQuery hspServiceMetricsQuery) {
         Objects.requireNonNull(hspServiceMetricsQuery, "hspServiceMetricsQuery");
-        return transport.postJson("serviceMetrics", hspServiceMetricsQuery, HspServiceMetricsResponse.class);
+        return transport.postJson("serviceMetrics", hspServiceMetricsQuery, new TypeReference<>() {});
     }
 
     public HspServiceDetailsResponse getServiceDetails(HspServiceDetailsQuery hspServiceDetailsQuery) {
         Objects.requireNonNull(hspServiceDetailsQuery, "hspServiceDetailsQuery");
-        return transport.postJson("serviceDetails", hspServiceDetailsQuery, HspServiceDetailsResponse.class);
+        return transport.postJson("serviceDetails", hspServiceDetailsQuery, new TypeReference<>() {});
     }
 
 }
