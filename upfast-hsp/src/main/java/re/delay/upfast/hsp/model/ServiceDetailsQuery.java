@@ -11,6 +11,9 @@ public record ServiceDetailsQuery(
 
     public ServiceDetailsQuery {
         Objects.requireNonNull(rid);
+        if(rid.isBlank()) {
+            throw new IllegalArgumentException("rid must contain a valid RID");
+        }
     }
 
 }
