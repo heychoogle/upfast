@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record HspServiceMetricsResponse(
+public record ServiceMetricsResponse(
 		@JsonProperty("header") Header header,
 		@JsonProperty("Services") List<Service> services
 ) {

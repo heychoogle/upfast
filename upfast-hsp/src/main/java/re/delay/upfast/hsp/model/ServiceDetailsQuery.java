@@ -4,13 +4,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Objects;
 
-public record HspServiceDetailsQuery(
+public record ServiceDetailsQuery(
         @JsonProperty("rid")
         String      rid
 ) {
 
-    public HspServiceDetailsQuery {
+    public ServiceDetailsQuery {
         Objects.requireNonNull(rid);
+        if(rid.isBlank()) {
+            throw new IllegalArgumentException("rid must contain a valid RID");
+        }
     }
 
 }

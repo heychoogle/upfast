@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record HspServiceDetailsResponse(
+public record ServiceDetailsResponse(
 		@JsonProperty("serviceAttributesDetails") ServiceAttributesDetails serviceAttributesDetails
 ) {
 	@JsonIgnoreProperties(ignoreUnknown = true)

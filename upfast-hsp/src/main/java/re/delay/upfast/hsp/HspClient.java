@@ -1,10 +1,10 @@
 package re.delay.upfast.hsp;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import re.delay.upfast.hsp.model.HspServiceDetailsQuery;
-import re.delay.upfast.hsp.model.HspServiceDetailsResponse;
-import re.delay.upfast.hsp.model.HspServiceMetricsQuery;
-import re.delay.upfast.hsp.model.HspServiceMetricsResponse;
+import re.delay.upfast.hsp.model.ServiceDetailsQuery;
+import re.delay.upfast.hsp.model.ServiceDetailsResponse;
+import re.delay.upfast.hsp.model.ServiceMetricsQuery;
+import re.delay.upfast.hsp.model.ServiceMetricsResponse;
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 
@@ -38,14 +38,18 @@ public class HspClient implements AutoCloseable {
         transport.close();
     }
 
-    public HspServiceMetricsResponse getServiceMetrics(HspServiceMetricsQuery hspServiceMetricsQuery) {
-        Objects.requireNonNull(hspServiceMetricsQuery, "hspServiceMetricsQuery");
-        return transport.postJson("serviceMetrics", hspServiceMetricsQuery, new TypeReference<>() {});
+    public ServiceMetricsResponse getServiceMetrics(ServiceMetricsQuery serviceMetricsQuery) {
+        Objects.requireNonNull(serviceMetricsQuery, "serviceMetricsQuery");
+        return transport.postJson("serviceMetrics", serviceMetricsQuery, new TypeReference<>() {});
     }
 
-    public HspServiceDetailsResponse getServiceDetails(HspServiceDetailsQuery hspServiceDetailsQuery) {
-        Objects.requireNonNull(hspServiceDetailsQuery, "hspServiceDetailsQuery");
-        return transport.postJson("serviceDetails", hspServiceDetailsQuery, new TypeReference<>() {});
+    public ServiceDetailsResponse getServiceDetails(String rid) {
+        return getServiceDetails(new ServiceDetailsQuery(rid));
+    }
+
+    public ServiceDetailsResponse getServiceDetails(ServiceDetailsQuery serviceDetailsQuery) {
+        Objects.requireNonNull(serviceDetailsQuery, "serviceDetailsQuery");
+        return transport.postJson("serviceDetails", serviceDetailsQuery, new TypeReference<>() {});
     }
 
 }
