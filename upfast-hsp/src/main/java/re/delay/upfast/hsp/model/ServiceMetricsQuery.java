@@ -8,7 +8,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
 
-public record HspServiceMetricsQuery(
+public record ServiceMetricsQuery(
         @JsonProperty("from_loc")
         String      fromCrs,
 
@@ -38,7 +38,7 @@ public record HspServiceMetricsQuery(
         List<Integer> tolerances
 ) {
 
-    public HspServiceMetricsQuery {
+    public ServiceMetricsQuery {
         Objects.requireNonNull(fromCrs);
         Objects.requireNonNull(toCrs);
         Objects.requireNonNull(fromTime);
