@@ -38,14 +38,18 @@ public class HspClient implements AutoCloseable {
         transport.close();
     }
 
-    public ServiceMetricsResponse getServiceMetrics(ServiceMetricsQuery hspServiceMetricsQuery) {
-        Objects.requireNonNull(hspServiceMetricsQuery, "hspServiceMetricsQuery");
-        return transport.postJson("serviceMetrics", hspServiceMetricsQuery, new TypeReference<>() {});
+    public ServiceMetricsResponse getServiceMetrics(ServiceMetricsQuery serviceMetricsQuery) {
+        Objects.requireNonNull(serviceMetricsQuery, "serviceMetricsQuery");
+        return transport.postJson("serviceMetrics", serviceMetricsQuery, new TypeReference<>() {});
     }
 
-    public ServiceDetailsResponse getServiceDetails(ServiceDetailsQuery hspServiceDetailsQuery) {
-        Objects.requireNonNull(hspServiceDetailsQuery, "hspServiceDetailsQuery");
-        return transport.postJson("serviceDetails", hspServiceDetailsQuery, new TypeReference<>() {});
+    public ServiceDetailsResponse getServiceDetails(String rid) {
+        return getServiceDetails(new ServiceDetailsQuery(rid));
+    }
+
+    public ServiceDetailsResponse getServiceDetails(ServiceDetailsQuery serviceDetailsQuery) {
+        Objects.requireNonNull(serviceDetailsQuery, "serviceDetailsQuery");
+        return transport.postJson("serviceDetails", serviceDetailsQuery, new TypeReference<>() {});
     }
 
 }
