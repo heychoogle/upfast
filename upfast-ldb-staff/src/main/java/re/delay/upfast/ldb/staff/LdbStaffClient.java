@@ -2,14 +2,21 @@ package re.delay.upfast.ldb.staff;
 
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
+import re.delay.upfast.internal.UpfastValidation;
+import re.delay.upfast.ldb.staff.model.BoardOptions;
+import re.delay.upfast.ldb.staff.model.DepartureBoard;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 public class LdbStaffClient implements AutoCloseable {
 	private final HttpClient http;
 	private final boolean closeClient;
+	private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
+
 	private final ArrivalDepartureBoardsOperations arrivalDepartureBoards;
 	private final ArrivalBoardOperations arrivalBoard;
 	private final DepartureBoardOperations departureBoard;
@@ -56,8 +63,24 @@ public class LdbStaffClient implements AutoCloseable {
 
 	}
 
+	public DepartureBoard getDepartureBoardByCrs(String crs, LocalDateTime time) {
+		return getDepartureBoardByCrs(crs, time, BoardOptions.empty());
+	}
+
+	public DepartureBoard getDepartureBoardByCrs(String crs, LocalDateTime time, BoardOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(departureBoard, "Departure Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), time.format(FORMATTER), options);
+	}
+
 	private UpfastHttpTransport transportFor(LdbStaffConfig.EndpointConfig endpoint, Duration timeout, UpfastJsonSerialiser serialiser) {
 		return new UpfastHttpTransport(http, serialiser, endpoint.baseUri(), endpoint.apiKey(), timeout, false);
+	}
+
+	private <T> T requireConfigured(T operations, String name) {
+		if (operations == null) {
+			throw new IllegalStateException(name + " is not configured in LdbStaffConfig");
+		}
+		return operations;
 	}
 
 	@Override

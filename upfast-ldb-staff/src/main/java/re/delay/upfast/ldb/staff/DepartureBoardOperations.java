@@ -1,7 +1,11 @@
 package re.delay.upfast.ldb.staff;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import re.delay.upfast.internal.UpfastHttpTransport;
+import re.delay.upfast.ldb.staff.model.BoardOptions;
+import re.delay.upfast.ldb.staff.model.DepartureBoard;
 
+import java.util.Map;
 import java.util.Objects;
 
 class DepartureBoardOperations {
@@ -10,6 +14,11 @@ class DepartureBoardOperations {
 
 	DepartureBoardOperations(UpfastHttpTransport transport) {
 		this.transport = Objects.requireNonNull(transport);
+	}
+
+	DepartureBoard getByCrs(String crs, String time, BoardOptions options) {
+		Map<String, String> params = options != null ? options.toQueryParams() : Map.of();
+		return transport.getJson("GetDepartureBoardByCRS/" + crs + "/" + time, params, new TypeReference<>() {});
 	}
 
 }
