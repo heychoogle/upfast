@@ -1,0 +1,70 @@
+package re.delay.upfast.ldb.staff;
+
+import re.delay.upfast.internal.UpfastHttpTransport;
+import re.delay.upfast.internal.UpfastJsonSerialiser;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.Objects;
+
+public class LdbStaffClient implements AutoCloseable {
+	private final HttpClient http;
+	private final boolean closeClient;
+	private final ArrivalDepartureBoardsOperations arrivalDepartureBoards;
+	private final ArrivalBoardOperations arrivalBoard;
+	private final DepartureBoardOperations departureBoard;
+	private final FastestDeparturesBoardOperations fastestDeparturesBoard;
+	private final NextDeparturesBoardOperations nextDeparturesBoard;
+
+	public LdbStaffClient(LdbStaffConfig config) {
+		this(Objects.requireNonNull(config, "config"), HttpClient.newHttpClient(), true);
+	}
+
+	public LdbStaffClient(LdbStaffConfig config, HttpClient http) {
+		this(Objects.requireNonNull(config, "config"), Objects.requireNonNull(http, "http"), false);
+	}
+
+	LdbStaffClient(LdbStaffConfig config, HttpClient http, boolean closeClient) {
+		this.http = http;
+		this.closeClient = closeClient;
+
+		UpfastJsonSerialiser serialiser = new UpfastJsonSerialiser();
+		this.arrivalDepartureBoards =
+				config.arrivalDepartureBoards() != null
+						? new ArrivalDepartureBoardsOperations(transportFor(config.arrivalDepartureBoards(), config.timeout(), serialiser))
+						: null;
+
+		this.arrivalBoard =
+				config.arrivalBoard() != null
+						? new ArrivalBoardOperations(transportFor(config.arrivalBoard(), config.timeout(), serialiser))
+						: null;
+
+		this.departureBoard =
+				config.departureBoard() != null
+						? new DepartureBoardOperations(transportFor(config.departureBoard(), config.timeout(), serialiser))
+						: null;
+
+		this.fastestDeparturesBoard =
+				config.fastestDeparturesBoard() != null
+						? new FastestDeparturesBoardOperations(transportFor(config.fastestDeparturesBoard(), config.timeout(), serialiser))
+						: null;
+
+		this.nextDeparturesBoard =
+				config.nextDeparturesBoard() != null
+						? new NextDeparturesBoardOperations(transportFor(config.nextDeparturesBoard(), config.timeout(), serialiser))
+						: null;
+
+	}
+
+	private UpfastHttpTransport transportFor(LdbStaffConfig.EndpointConfig endpoint, Duration timeout, UpfastJsonSerialiser serialiser) {
+		return new UpfastHttpTransport(http, serialiser, endpoint.baseUri(), endpoint.apiKey(), timeout, false);
+	}
+
+	@Override
+	public void close() {
+		if (closeClient) {
+			http.close();
+		}
+	}
+
+}
