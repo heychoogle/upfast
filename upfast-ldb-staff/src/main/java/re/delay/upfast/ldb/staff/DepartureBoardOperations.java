@@ -21,4 +21,9 @@ class DepartureBoardOperations {
 		return transport.getJson("GetDepartureBoardByCRS/" + crs + "/" + time, params, new TypeReference<>() {});
 	}
 
+	DepartureBoard getByTiploc(String tiploc, String time, BoardOptions options) {
+		Map<String, String> params = options != null ? options.toQueryParams() : Map.of();
+		return transport.getJson("GetDepartureBoardByTIPLOC/" + tiploc + "/" + time, params, new TypeReference<>() {});
+	}
+
 }
