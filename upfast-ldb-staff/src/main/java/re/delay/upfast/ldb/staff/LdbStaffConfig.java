@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 public record LdbStaffConfig(
-		EndpointConfig arrivalDepartureBoards,
+		EndpointConfig arrivalDepartureBoard,
 		EndpointConfig arrivalBoard,
 		EndpointConfig departureBoard,
 		EndpointConfig fastestDeparturesBoard,
@@ -39,7 +39,7 @@ public record LdbStaffConfig(
 		if (!timeout.isPositive()) {
 			throw new IllegalArgumentException("timeout must be a positive Duration");
 		}
-		if (Stream.of(arrivalDepartureBoards, arrivalBoard, departureBoard, fastestDeparturesBoard, nextDeparturesBoard).noneMatch(Objects::nonNull)) {
+		if (Stream.of(arrivalDepartureBoard, arrivalBoard, departureBoard, fastestDeparturesBoard, nextDeparturesBoard).noneMatch(Objects::nonNull)) {
 			throw new IllegalArgumentException("At least one LDB staff subscription needs to be configured");
 		}
 	}
@@ -59,18 +59,18 @@ public record LdbStaffConfig(
 	}
 
 	public static final class Builder {
-		private EndpointConfig arrivalDepartureBoards, arrivalBoard, departureBoard, fastestDeparturesBoard, nextDeparturesBoard;
+		private EndpointConfig arrivalDepartureBoard, arrivalBoard, departureBoard, fastestDeparturesBoard, nextDeparturesBoard;
 		private Duration timeout;
 
 		private Builder() {}
 
-		public Builder arrivalDepartureBoardsApiKey(String apiKey) {
-			return arrivalDepartureBoards(apiKey, DEFAULT_ARRIVAL_DEPARTURE_BOARDS_URI);
+		public Builder arrivalDepartureBoardApiKey(String apiKey) {
+			return arrivalDepartureBoard(apiKey, DEFAULT_ARRIVAL_DEPARTURE_BOARDS_URI);
 		}
 
-		public Builder arrivalDepartureBoards(String apiKey, URI baseUri) {
+		public Builder arrivalDepartureBoard(String apiKey, URI baseUri) {
 			URI resolved = baseUri != null ? baseUri : DEFAULT_ARRIVAL_DEPARTURE_BOARDS_URI;
-			this.arrivalDepartureBoards = new EndpointConfig(apiKey, resolved);
+			this.arrivalDepartureBoard = new EndpointConfig(apiKey, resolved);
 			return this;
 		}
 
@@ -120,7 +120,7 @@ public record LdbStaffConfig(
 		}
 
 		public LdbStaffConfig build() {
-			return new LdbStaffConfig(arrivalDepartureBoards, arrivalBoard, departureBoard, fastestDeparturesBoard, nextDeparturesBoard, timeout);
+			return new LdbStaffConfig(arrivalDepartureBoard, arrivalBoard, departureBoard, fastestDeparturesBoard, nextDeparturesBoard, timeout);
 		}
 	}
 

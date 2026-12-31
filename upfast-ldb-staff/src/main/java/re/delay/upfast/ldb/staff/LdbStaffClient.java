@@ -17,7 +17,7 @@ public class LdbStaffClient implements AutoCloseable {
 	private final boolean closeClient;
 	private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
 
-	private final ArrivalDepartureBoardsOperations arrivalDepartureBoards;
+	private final ArrivalDepartureBoardOperations arrivalDepartureBoard;
 	private final ArrivalBoardOperations arrivalBoard;
 	private final DepartureBoardOperations departureBoard;
 	private final FastestDeparturesBoardOperations fastestDeparturesBoard;
@@ -36,9 +36,9 @@ public class LdbStaffClient implements AutoCloseable {
 		this.closeClient = closeClient;
 
 		UpfastJsonSerialiser serialiser = new UpfastJsonSerialiser();
-		this.arrivalDepartureBoards =
-				config.arrivalDepartureBoards() != null
-						? new ArrivalDepartureBoardsOperations(transportFor(config.arrivalDepartureBoards(), config.timeout(), serialiser))
+		this.arrivalDepartureBoard =
+				config.arrivalDepartureBoard() != null
+						? new ArrivalDepartureBoardOperations(transportFor(config.arrivalDepartureBoard(), config.timeout(), serialiser))
 						: null;
 
 		this.arrivalBoard =
@@ -97,6 +97,24 @@ public class LdbStaffClient implements AutoCloseable {
 	public StationBoard getArrivalBoardByTiploc(String tiploc, LocalDateTime time, BoardOptions options) {
 		Objects.requireNonNull(time, "time");
 		return requireConfigured(arrivalBoard, "Arrival Board").getByTiploc(UpfastValidation.requireTiploc(tiploc, "tiploc"), time.format(FORMATTER), options);
+	}
+
+	public StationBoard getArrivalDepartureBoardByCrs(String crs, LocalDateTime time) {
+		return getArrivalDepartureBoardByCrs(crs, time, BoardOptions.empty());
+	}
+
+	public StationBoard getArrivalDepartureBoardByCrs(String crs, LocalDateTime time, BoardOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(arrivalDepartureBoard, "Arrival & Departure Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), time.format(FORMATTER), options);
+	}
+
+	public StationBoard getArrivalDepartureBoardByTiploc(String tiploc, LocalDateTime time) {
+		return getArrivalDepartureBoardByTiploc(tiploc, time, BoardOptions.empty());
+	}
+
+	public StationBoard getArrivalDepartureBoardByTiploc(String tiploc, LocalDateTime time, BoardOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(arrivalDepartureBoard, "Arrival & Departure Board").getByTiploc(UpfastValidation.requireTiploc(tiploc, "tiploc"), time.format(FORMATTER), options);
 	}
 
 	private UpfastHttpTransport transportFor(LdbStaffConfig.EndpointConfig endpoint, Duration timeout, UpfastJsonSerialiser serialiser) {
