@@ -136,6 +136,15 @@ public class LdbStaffClient implements AutoCloseable {
 		return requireConfigured(arrivalDepartureBoard, "Arrival & Departure Board").getByTiploc(UpfastValidation.requireTiploc(tiploc, "tiploc"), time.format(FORMATTER), options);
 	}
 
+	public StationBoardWithDetails getArrivalDepartureBoardWithDetails(String crs, LocalDateTime time) {
+		return getArrivalDepartureBoardWithDetails(crs, time, BoardOptions.empty());
+	}
+
+	public StationBoardWithDetails getArrivalDepartureBoardWithDetails(String crs, LocalDateTime time, BoardOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(arrivalDepartureBoard, "Arrival & Departure Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), time.format(FORMATTER), options);
+	}
+
 	private UpfastHttpTransport transportFor(LdbStaffConfig.EndpointConfig endpoint, Duration timeout, UpfastJsonSerialiser serialiser) {
 		return new UpfastHttpTransport(http, serialiser, endpoint.baseUri(), endpoint.apiKey(), timeout, false);
 	}
