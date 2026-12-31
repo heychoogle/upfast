@@ -4,7 +4,7 @@ import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 import re.delay.upfast.internal.UpfastValidation;
 import re.delay.upfast.ldb.staff.model.BoardOptions;
-import re.delay.upfast.ldb.staff.model.DepartureBoard;
+import re.delay.upfast.ldb.staff.model.StationBoard;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -63,20 +63,20 @@ public class LdbStaffClient implements AutoCloseable {
 
 	}
 
-	public DepartureBoard getDepartureBoardByCrs(String crs, LocalDateTime time) {
+	public StationBoard getDepartureBoardByCrs(String crs, LocalDateTime time) {
 		return getDepartureBoardByCrs(crs, time, BoardOptions.empty());
 	}
 
-	public DepartureBoard getDepartureBoardByCrs(String crs, LocalDateTime time, BoardOptions options) {
+	public StationBoard getDepartureBoardByCrs(String crs, LocalDateTime time, BoardOptions options) {
 		Objects.requireNonNull(time, "time");
 		return requireConfigured(departureBoard, "Departure Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), time.format(FORMATTER), options);
 	}
 
-	public DepartureBoard getDepartureBoardByTiploc(String tiploc, LocalDateTime time) {
+	public StationBoard getDepartureBoardByTiploc(String tiploc, LocalDateTime time) {
 		return getDepartureBoardByTiploc(tiploc, time, BoardOptions.empty());
 	}
 
-	public DepartureBoard getDepartureBoardByTiploc(String tiploc, LocalDateTime time, BoardOptions options) {
+	public StationBoard getDepartureBoardByTiploc(String tiploc, LocalDateTime time, BoardOptions options) {
 		Objects.requireNonNull(time, "time");
 		return requireConfigured(departureBoard, "Departure Board").getByTiploc(UpfastValidation.requireTiploc(tiploc, "tiploc"), time.format(FORMATTER), options);
 	}

@@ -9,10 +9,10 @@ import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record DepartureBoard(
-		@JsonProperty("trainServices") List<Departure> trainServices,
-		@JsonProperty("busServices") List<Departure> busServices,
-		@JsonProperty("ferryServices") List<Departure> ferryServices,
+public record StationBoard(
+		@JsonProperty("trainServices") List<ServiceItem> trainServices,
+		@JsonProperty("busServices") List<ServiceItem> busServices,
+		@JsonProperty("ferryServices") List<ServiceItem> ferryServices,
 		@JsonProperty("qos") Double qos,
 		@JsonProperty("isTruncated") boolean isTruncated,
 		@JsonProperty("generatedAt") OffsetDateTime generatedAt,
