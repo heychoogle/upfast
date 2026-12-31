@@ -32,5 +32,4 @@ class DepartureBoardOperations {
 		return transport.getJson("GetDepBoardWithDetails/" + crs + "/" + time, params, new TypeReference<>() {});
 	}
 
-
 }

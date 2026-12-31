@@ -109,6 +109,15 @@ public class LdbStaffClient implements AutoCloseable {
 		return requireConfigured(arrivalBoard, "Arrival Board").getByTiploc(UpfastValidation.requireTiploc(tiploc, "tiploc"), time.format(FORMATTER), options);
 	}
 
+	public StationBoardWithDetails getArrivalBoardWithDetails(String crs, LocalDateTime time) {
+		return getArrivalBoardWithDetails(crs, time, BoardOptions.empty());
+	}
+
+	public StationBoardWithDetails getArrivalBoardWithDetails(String crs, LocalDateTime time, BoardOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(arrivalBoard, "Arrival Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), time.format(FORMATTER), options);
+	}
+
 	public StationBoard getArrivalDepartureBoardByCrs(String crs, LocalDateTime time) {
 		return getArrivalDepartureBoardByCrs(crs, time, BoardOptions.empty());
 	}
