@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class LdbStaffClient implements AutoCloseable {
 	private final HttpClient http;
@@ -150,7 +151,7 @@ public class LdbStaffClient implements AutoCloseable {
 
 	public DepartureBoard getNextDeparturesByCrs(String crs, List<String> filterList, LocalDateTime time, DepartureOptions options) {
 		Objects.requireNonNull(time, "time");
-		return requireConfigured(nextDeparturesBoard, "Next Departures Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), filterList, time.format(FORMATTER), options);
+		return requireConfigured(nextDeparturesBoard, "Next Departures Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), requireCrsList(filterList, "filterList"), time.format(FORMATTER), options);
 	}
 
 	public DepartureBoardWithDetails getNextDeparturesWithDetails(String crs, List<String> filterList, LocalDateTime time) {
@@ -161,7 +162,27 @@ public class LdbStaffClient implements AutoCloseable {
 	// the schema says it's meant to, so it's typed as if it does and will work in future with no changes
 	public DepartureBoardWithDetails getNextDeparturesWithDetails(String crs, List<String> filterList, LocalDateTime time, DepartureOptions options) {
 		Objects.requireNonNull(time, "time");
-		return requireConfigured(nextDeparturesBoard, "Next Departures Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), filterList, time.format(FORMATTER), options);
+		return requireConfigured(nextDeparturesBoard, "Next Departures Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), requireCrsList(filterList, "filterList"), time.format(FORMATTER), options);
+	}
+
+	public DepartureBoard getFastestDeparturesByCrs(String crs, List<String> filterList, LocalDateTime time) {
+		return getFastestDeparturesByCrs(crs, filterList, time, DepartureOptions.empty());
+	}
+
+	public DepartureBoard getFastestDeparturesByCrs(String crs, List<String> filterList, LocalDateTime time, DepartureOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(fastestDeparturesBoard, "Fastest Departures Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), requireCrsList(filterList, "filterList"), time.format(FORMATTER), options);
+	}
+
+	public DepartureBoardWithDetails getFastestDeparturesWithDetails(String crs, List<String> filterList, LocalDateTime time) {
+		return getFastestDeparturesWithDetails(crs, filterList, time, DepartureOptions.empty());
+	}
+
+	// FastestDeparturesWithDetails doesn't actually provide any extra details (e.g. previous/subsequent locations)
+	// the schema says it's meant to, so it's typed as if it does and will work in future with no changes
+	public DepartureBoardWithDetails getFastestDeparturesWithDetails(String crs, List<String> filterList, LocalDateTime time, DepartureOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(fastestDeparturesBoard, "Fastest Departures Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), requireCrsList(filterList, "filterList"), time.format(FORMATTER), options);
 	}
 
 	private UpfastHttpTransport transportFor(LdbStaffConfig.EndpointConfig endpoint, Duration timeout, UpfastJsonSerialiser serialiser) {
@@ -173,6 +194,17 @@ public class LdbStaffClient implements AutoCloseable {
 			throw new IllegalStateException(name + " is not configured in LdbStaffConfig");
 		}
 		return operations;
+	}
+
+
+	private static String requireCrsList(List<String> filterList, String field) {
+		Objects.requireNonNull(filterList, field);
+		if (filterList.isEmpty()) {
+			throw new IllegalArgumentException(field + " must not be empty");
+		}
+		return filterList.stream()
+				.map(crs -> UpfastValidation.requireCrs(crs, field))
+				.collect(Collectors.joining(","));
 	}
 
 	@Override
