@@ -3,14 +3,13 @@ package re.delay.upfast.ldb.staff;
 import re.delay.upfast.internal.UpfastHttpTransport;
 import re.delay.upfast.internal.UpfastJsonSerialiser;
 import re.delay.upfast.internal.UpfastValidation;
-import re.delay.upfast.ldb.staff.model.BoardOptions;
-import re.delay.upfast.ldb.staff.model.StationBoard;
-import re.delay.upfast.ldb.staff.model.StationBoardWithDetails;
+import re.delay.upfast.ldb.staff.model.*;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Objects;
 
 public class LdbStaffClient implements AutoCloseable {
@@ -143,6 +142,26 @@ public class LdbStaffClient implements AutoCloseable {
 	public StationBoardWithDetails getArrivalDepartureBoardWithDetails(String crs, LocalDateTime time, BoardOptions options) {
 		Objects.requireNonNull(time, "time");
 		return requireConfigured(arrivalDepartureBoard, "Arrival & Departure Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), time.format(FORMATTER), options);
+	}
+
+	public DepartureBoard getNextDeparturesByCrs(String crs, List<String> filterList, LocalDateTime time) {
+		return getNextDeparturesByCrs(crs, filterList, time, DepartureOptions.empty());
+	}
+
+	public DepartureBoard getNextDeparturesByCrs(String crs, List<String> filterList, LocalDateTime time, DepartureOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(nextDeparturesBoard, "Next Departures Board").getByCrs(UpfastValidation.requireCrs(crs, "crs"), filterList, time.format(FORMATTER), options);
+	}
+
+	public DepartureBoardWithDetails getNextDeparturesWithDetails(String crs, List<String> filterList, LocalDateTime time) {
+		return getNextDeparturesWithDetails(crs, filterList, time, DepartureOptions.empty());
+	}
+
+	// NextDeparturesWithDetails doesn't actually provide any extra details (e.g. previous/subsequent locations)
+	// the schema says it's meant to, so it's typed as if it does and will work in future with no changes
+	public DepartureBoardWithDetails getNextDeparturesWithDetails(String crs, List<String> filterList, LocalDateTime time, DepartureOptions options) {
+		Objects.requireNonNull(time, "time");
+		return requireConfigured(nextDeparturesBoard, "Next Departures Board").getWithDetails(UpfastValidation.requireCrs(crs, "crs"), filterList, time.format(FORMATTER), options);
 	}
 
 	private UpfastHttpTransport transportFor(LdbStaffConfig.EndpointConfig endpoint, Duration timeout, UpfastJsonSerialiser serialiser) {
